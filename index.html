@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bookkaru SEO Ranking Tracker</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', 'Segoe UI', sans-serif; background: #F8FAFC; }
+input, button { font-family: inherit; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useMemo, useRef, useEffect } = React;
+
+const PAGES_DATA = [{"page":"Lahore to Karachi","cat":"Flight Route","kws":["lahore to karachi flights","air fare from lahore to karachi","air tickets from karachi to lahore","flights karachi to lahore","cheapest flights from lahore to karachi"]},{"page":"Karachi to lahore","cat":"Flight Route","kws":["karachi to lahore flights,","air ticket karachi to lahore","airline ticket karachi to lahore","air fare karachi to lahore","flight to karachi from lahore","flights karachi lahore"]},{"page":"Islamabad to karachi","cat":"Flight Route","kws":["islamabad to karachi flights","islamabad to karachi air ticket","air ticket karachi to islamabad","air fare islamabad to karachi","airline tickets islamabad to karachi","isb to karachi flight","isb to karachi air ticket","Islamabad to karachi air ticket price","islamabad to karachi airfare"]},{"page":"Karachi to islamabad","cat":"Flight Route","kws":["karachi to islamabad flights","karachi to isb flights","air fare karachi to islamabad","airline tickets karachi to islamabad","flight ticket karachi to islamabad","flight ticket from karachi to islamabad"]},{"page":"Islamabad to Lahore","cat":"Flight Route","kws":["islamabad to lahore flights","islamabad to lahore air ticket","airfare from lahore to islamabad","air fare from islamabad to lahore","islamabad to lahore","lahore to islamabad air ticket"]},{"page":"Lahore to Islamabad","cat":"Flight Route","kws":["lahore to islamabad flights","lahore to islamabad","air fare from lahore to islamabad","flight to lahore from islamabad","islamabad to lahore air ticket","lahore islamabad air fare","flights from islamabad to lahore"]},{"page":"Sialkot to Karachi","cat":"Flight Route","kws":["sialkot to karachi flights","sialkot to karachi by air ticket price","sialkot to karachi flights tickets price","sialkot to karachi air ticket price","karachi to sialkot flights"]},{"page":"Karachi to Sialkot","cat":"Flight Route","kws":["sialkot to karachi flights","karachi to sialkot flights","karachi to sialkot flights ticket price","sialkot to karachi flights tickets price pia","sialkot to karachi air ticket price","sialkot to karachi by air ticket price"]},{"page":"Faisalabad to Karachi","cat":"Flight Route","kws":["faisalabad to karachi flights","faisalabad to karachi air ticket","karachi to faisalabad flights","faisalabad to karachi flights tickets price","faisalabad to karachi air ticket price","fsd to karachi","faisalabad to karachi by air ticket price"]},{"page":"Karachi to Faisalabad","cat":"Flight Route","kws":["karachi to faisalabad flights","faisalabad to karachi flights","air ticket from faisalabad to karachi","karachi to faisalabad flights tickets price","karachi to faisalabad air ticket price","faisalabad to karachi air ticket price"]},{"page":"Karachi to Multan","cat":"Flight Route","kws":["karachi to multan flights","multan to karachi flights","air ticket from karachi to multan","air ticket from multan to karachi","airfare from karachi to multan","multan flights from karachi"]},{"page":"Multan to Karachi","cat":"Flight Route","kws":["karachi to multan flights","karachi to multan air ticket price","multan to karachi flights","air ticket from karachi to multan","airfare from karachi to multan","multan flights from karachi","air ticket from multan to karachi"]},{"page":"Islamabad to Quetta","cat":"Flight Route","kws":["islamabad to quetta flight","quetta to islamabad flight","islamabad to quetta flight schedule","islamabad to quetta flight ticket price","quetta to islamabad flight schedule"]},{"page":"Quetta to Islamabad","cat":"Flight Route","kws":["islamabad to quetta flight","quetta to islamabad flight","islamabad to quetta air fare","quetta to islamabad flight ticket price","islamabad to quetta flight schedule","quetta to islamabad flight schedule","islamabad to quetta flight price","islamabad to quetta flight ticket price"]},{"page":"Quetta to Lahore","cat":"Flight Route","kws":["flight from lahore to quetta","quetta to lahore flights","quetta lahore flights","quetta to lahore flights ticket price","flight schedule lahore to quetta"]},{"page":"lahore to gwadar","cat":"Flight Route","kws":["lahore to gwadar flight","flight from lahore to gwadar","gwadar to lahore flight","lahore to gwadar air ticket price","lahore to gwadar air ticket price","lahore to gwadar air ticket price"]},{"page":"Gwadar to Lahore","cat":"Flight Route","kws":["flight from lahore to gwadar","gwadar to lahore flight","flight from lahore to gwadar","lahore to gwadar flight price","lahore to gwadar flight price pia"]},{"page":"Karachi to SkArdu","cat":"Flight Route","kws":["karachi to skardu flight","karachi to skardu airfare","karachi to skardu flight ticket price","karachi to skardu","skardu to karachi flight","karachi to skardu flight schedule","karachi to skardu flight price"]},{"page":"Gwadar to Karachi","cat":"Flight Route","kws":["karachi to gwadar flight","gwadar to karachi flight","gwadar to karachi flight schedule","flight schedule from gwadar to karachi","gwadar to karachi flight price","gwadar to karachi flight schedule pia"]},{"page":"Karachi to Gwadar","cat":"Flight Route","kws":["karachi to gwadar flight","flights from gwadar to karachi","flight schedule from gwadar to karachi","karachi to gwadar air ticket price","flight schedule karachi to gwadar","karachi to gwadar air ticket price pia"]},{"page":"Gilgit to Islamabad","cat":"Flight Route","kws":["islamabad to gilgit flight","air fare from islamabad to gilgit","gilgit flight from islamabad","gilgit to islamabad flight","islamabad to gilgit flight ticket price","islamabad to gilgit flight ticket price","pia islamabad to gilgit ticket price"]},{"page":"Islamabad to GIlgit","cat":"Flight Route","kws":["islamabad to gilgit flights","air fare from islamabad to gilgit","gilgit flight from islamabad","islamabad to gilgit flight ticket price","gilgit to islamabad flight","pia islamabad to gilgit ticket price","flight schedule from islamabad to gilgit"]},{"page":"Islamabad to Skardu","cat":"Flight Route","kws":["islamabad to skardu flight","islamabad to skardu air ticket price","islamabad to skardu flight price","islamabad to skardu","air fare from islamabad to skardu","flight fare from islamabad to skardu"]},{"page":"Skardu to Islamabad","cat":"Flight Route","kws":["skardu to islamabad flight","islamabad to skardu flight","islamabad to skardu flight price","air fare from islamabad to skardu"]},{"page":"Islamabad to Sukkur","cat":"Flight Route","kws":["Islamabad to Sukkur flights","islamabad to sukkur air ticket","sukkur to islamabad flight","islamabad to sukkur","sukkur to islamabad flight ticket price"]},{"page":"Sukkur to Islamabad","cat":"Flight Route","kws":["sukkur to islamabad flight","islamabad to sukkur flight","sukkur to islamabad","sukkur to islamabad flight ticket price"]},{"page":"Lahore to Jeddah","cat":"Flight Route","kws":["Lahore to jeddah flights time","lahore to jeddah flights","lahore to jeddah","ticket rate lahore to jeddah","lahore to jeddah ticket price","air fare from lahore to jeddah"]},{"page":"Karachi to Jeddah","cat":"Flight Route","kws":["karachi to jeddah flights","karachi to jeddah ticket price","karachi to jeddah flight duration","air ticket karachi to jeddah","air fare karachi to jeddah"]},{"page":"Islamabad to Jeddah","cat":"Flight Route","kws":["islamabad to jeddah flight","islamabad to jeddah ticket price","islamabad to jeddah","jeddah to islamabad","pia ticket price islamabad to jeddah","jeddah to islamabad flight"]},{"page":"Lahore to Dubai","cat":"Flight Route","kws":["lahore to dubai flights","lahore to dubai air ticket","lahore dubai ticket price","air fare from lahore to dubai","lahore to dubai flight duration","lahore dubai"]},{"page":"Islamabad to Dubai","cat":"Flight Route","kws":["islamabad to dubai flights","Islamabad to dubai air ticket price","Islamabad to dubai air ticket","islamabad to dubai","air fare from islamabad to dubai","flight ticket islamabad to dubai"]},{"page":"Karachi to Dubai","cat":"Flight Route","kws":["karachi to dubai ticket price","karachi to dubai flights price","karachi to dubai flights","air ticket karachi to dubai","air fare from karachi to dubai","karachi flights to dubai"]},{"page":"Karachi to Abu Dhabi","cat":"Flight Route","kws":["karachi to abu dhabi flights","karachi to abu dhabi air ticket","karachi to abu dhabi","etihad airways karachi to abu dhabi","abu dhabi to karachi"]},{"page":"Islamabad to Abu Dhabi","cat":"Flight Route","kws":["islamabad to abu dhabi flights","abu dhabi to islamabad","islamabad to abu dhabi ticket price","islamabad to abu dhabi","abu dhabi to islamabad flight","flight islamabad to abu dhabi"]},{"page":"Lahore to Abu Dhabi","cat":"Flight Route","kws":["lahore to abu dhabi flights","lahore to abu dhabi ticket price","lahore to abu dhabi","lahore to abu dhabi ticket price air blue","pia lahore to abu dhabi ticket price"]},{"page":"Lahore to Sharjah","cat":"Flight Route","kws":["lahore to sharjah flights","sharjah to lahore ticket price","lahore to sharjah ticket price","lahore to sharjah ticket price air blue","flights lahore to sharjah"]},{"page":"Karachi to Sharjah","cat":"Flight Route","kws":["karachi to sharjah flights","sharjah to karachi air arabia","karachi to sharjah ticket price","karachi to shj"]},{"page":"Islamabad to Sharjah","cat":"Flight Route","kws":["islamabad to sharjah flights","islamabad to sharjah ticket price","sharjah to islamabad","sharjah to islamabad cheap flights"]},{"page":"Lahore to Riyadh","cat":"Flight Route","kws":["lahore to riyadh flights","flights lahore to riyadh","flights to lahore from riyadh","riyadh to lahore air ticket"]},{"page":"Riyadh to Lahore","cat":"Flight Route","kws":["riyadh to lahore flights","riyadh to lahore air ticket","riyadh to lahore","lahore to riyadh ticket price"]},{"page":"Lahore to Dammam","cat":"Flight Route","kws":["lahore to dammam air ticket","flights from lahore to dammam","lahore to dammam flight","lahore to dammam ticket price","dammam to lahore flights","pia lahore to dammam ticket price"]},{"page":"Karachi to Dammam","cat":"Flight Route","kws":["karachi to dammam flights","dammam to karachi flights","karachi to dammam ticket price","flights karachi to dammam","karachi to dammam air ticket price"]},{"page":"Islamabad to Dammam","cat":"Flight Route","kws":["islamabad to dammam flights","dammam to islamabad","islamabad to dammam ticket price","pia islamabad to dammam ticket price","flight islamabad to dammam"]},{"page":"Lahore to Cairo","cat":"Flight Route","kws":["lahore to cairo flights","cheap flights from lahore to cairo","lahore to cairo flight time"]},{"page":"Islamabad to Cairo","cat":"Flight Route","kws":["islamabad to cairo flights","cairo to islamabad flights","cheap flights from islamabad to cairo","islamabad to cairo","islamabad to cairo flight time"]},{"page":"Karachi to Cairo","cat":"Flight Route","kws":["karachi to cairo ticket price","karachi to cairo flights","karachi to cairo","cairo to karachi flights","cheap flights from karachi to cairo"]},{"page":"Lahore to Medinah","cat":"Flight Route","kws":["lahore to medina flights","flights from lahore to madina","medina to lahore flights","lahore to medina"]},{"page":"Karachi to Medina","cat":"Flight Route","kws":["karachi to medina flight","flights from karachi to madinah","karachi to medina","flights from karachi to medina","karachi to madinah flight price","karachi to madinah flight time"]},{"page":"Islamabad to medina","cat":"Flight Route","kws":["islamabad to madinah flights","islamabad to madinah ticket price","islamabad to madinah","islamabad to medina flight"]},{"page":"Lahore to Baku","cat":"Flight Route","kws":["lahore to baku ticket price","lahore to baku flights","lahore to baku cheap flights","lahore to baku flight ticket price","air fare from lahore to baku","air fare from lahore to baku","flights lahore to baku"]},{"page":"Karachi to Baku","cat":"Flight Route","kws":["karachi to baku ticket price","karachi to baku flights","karachi to baku","karachi to baku cheap flights","cheap flights karachi to baku","flight to baku from karachi"]},{"page":"Islamabad to Baku","cat":"Flight Route","kws":["islamabad to baku flights","islamabad to baku ticket price","islamabad to baku","flight to baku from islamabad","islamabad to baku flight time"]},{"page":"Lahore to Bahrain","cat":"Flight Route","kws":["lahore to bahrain ticket price","lahore to bahrain flight","lahore to bahrain ticket price in pakistan","lahore to bahrain","lahore to bahrain flight time","lahore to bahrain ticket price in pakistan pia"]},{"page":"Karachi to Bahrain","cat":"Flight Route","kws":["karachi to bahrain flight","karachi to bahrain ticket price","karachi to bahrain","flights karachi to bahrain"]},{"page":"Islamabad to Bahrain","cat":"Flight Route","kws":["islamabad to bahrain flights","islamabad to bahrain ticket price","islamabad to bahrain","islamabad to bahrain ticket price in pakistan","islamabad to bahrain flight time"]},{"page":"Lahore to Muscat","cat":"Flight Route","kws":["lahore to muscat flights","lahore to muscat ticket price","muscat to lahore ticket price","muscat to lahore ticket price","flight lahore to muscat","flights from lahore to muscat oman"]},{"page":"Karachi to Muscat","cat":"Flight Route","kws":["karachi to muscat flights","karachi to muscat ticket price","muscat to karachi flight","karachi to muscat","flight muscat to karachi"]},{"page":"Islamabad to Muscsat","cat":"Flight Route","kws":["islamabad to muscat flights","islamabad to muscat ticket price","islamabad to muscat","flights islamabad to muscat","salam air islamabad to muscat"]},{"page":"Lahore to Istanbul","cat":"Flight Route","kws":["lahore to istanbul flight","lahore to istanbul ticket price","lahore to istanbul","istanbul to lahore","lahore to istanbul cheap flights","lahore to istanbul flight time","cheap air tickets from lahore to istanbul"]},{"page":"Karachi to Istanbul","cat":"Flight Route","kws":["karachi to istanbul flights","khi to istanbul","istanbul to karachi flights","karachi istanbul cheap flights","istanbul karachi flights"]},{"page":"Islamabad to Istanbul","cat":"Flight Route","kws":["islamabad to istanbul flight","islamabad to istanbul","islamabad to istanbul ticket price","cheap flights from islamabad to istanbul","istanbul ticket price from islamabad","istanbul islamabad turkish airlines"]},{"page":"Lahore to Beijing","cat":"Flight Route","kws":["lahore to beijing flights","cheap flights from lahore to beijing","lahore to beijing air ticket price","lahore to beijing flight price","beijing to lahore flights"]},{"page":"Karachi to Beijing","cat":"Flight Route","kws":["karachi to beijing flights","karachi to beijing flight duration","karachi to beijing ticket price","karachi to beijing flight time"]},{"page":"Islamabad to Beijing","cat":"Flight Route","kws":["islamabad to beijing flight","islamabad to beijing ticket price","islamabad to beijing","islamabad to beijing flight time"]},{"page":"Lahore to Kuala Lumpur","cat":"Flight Route","kws":["lahore to kuala lumpur flights","lahore to kuala lumpur ticket price","lahore to kuala lumpur","cheap flights lahore to kuala lumpur","air ticket from lahore to kuala lumpur","flight time from lahore to kuala lumpur"]},{"page":"Karachi to Kuala Lumpur","cat":"Flight Route","kws":["karachi to kuala lumpur flights","karachi to kuala lumpur","karachi to kuala lumpur ticket price","cheap flights from karachi to kuala lumpur","ticket price from karachi to kuala lumpur"]},{"page":"Islamabad t Kuala Lumpur","cat":"Flight Route","kws":["islamabad to kuala lumpur flights","islamabad to kuala lumpur ticket price","islamabad to kuala lumpur","pia islamabad to kuala lumpur ticket price","islamabad to kl flights"]},{"page":"Lahore to Dhaka","cat":"Flight Route","kws":["lahore to dhaka flights","lahore to dhaka","lahore to dhaka flight duration","lahore to dhaka air ticket"]},{"page":"Karachi to Dhaka","cat":"Flight Route","kws":["karachi to dhaka flights","dhaka to karachi air ticket price","karachi to dhaka ticket price","karachi to dhaka flight pia","karachi to dhaka"]},{"page":"Islamabad to Dhaka","cat":"Flight Route","kws":["islamabad to dhaka flights","dhaka to islamabad","dhaka to islamabad air ticket price","islamabad to dhaka ticket price"]},{"page":"Lahore to London","cat":"Flight Route","kws":["lahore to london flights","lahore london flights cheap","cheap air tickets from lahore to london","lahore to london flight time","lahore to london air ticket price"]},{"page":"Karachi to London","cat":"Flight Route","kws":["karachi to london flights","karachi flights from london","karachi london cheap flights","karachi to london tickets","cheap flights from london to karachi pakistan"]},{"page":"Islamabad to London","cat":"Flight Route","kws":["islamabad to london flights","islamabad to london ticket price","islamabad to london","cheap flights from islamabad to london","islamabad to london flight ticket price","cheap air tickets from islamabad to london","air fare from islamabad to london"]},{"page":"Lahore to Machester","cat":"Flight Route","kws":["lahore to manchester flights","lahore to manchester","lahore to manchester ticket price","lahore to manchester cheap flights","manchester to pakistan lahore","manchester to lahore"]},{"page":"Karachi to Manchester","cat":"Flight Route","kws":["karachi to manchester flights","karachi to manchester","karachi to manchester ticket price","karachi to manchester cheap flights","manchester to karachi cheap flights","manchester to karachi flights"]},{"page":"Islamabad to Manchester","cat":"Flight Route","kws":["islamabad to manchester flights","manchester to islamabad flights","islamabad to manchester ticket price","cheap flights from islamabad to manchester","flights from manchester to islamabad pakistan","islamabad flights from manchester"]},{"page":"Lahore to Sydney","cat":"Flight Route","kws":["lahore to sydney flights","lahore to sydney","flight time from lahore to sydney","lahore to sydney flight duration"]},{"page":"Islamabad to Sydney","cat":"Flight Route","kws":["islamabad to sydney flights","sydney to islamabad flights","islamabad to sydney ticket price","islamabad to sydney cheap flights"]},{"page":"Karachi to Sydney","cat":"Flight Route","kws":["karachi to sydney flights","flights from karachi to sydney australia","flights karachi to sydney","karachi to sydney ticket price"]},{"page":"Lahore to Toronto","cat":"Flight Route","kws":["lahore to toronto flights","toronto to lahore flights","lahore to toronto cheap flights","airfare from toronto to lahore","pia flight from lahore to toronto","toronto lahore"]},{"page":"Karachi to Toronto","cat":"Flight Route","kws":["karachi to toronto flights","toronto to karachi","cheap flights from karachi to toronto","pia toronto to karachi","air fare from karachi to toronto","karachi to toronto cheapest flight","karachi to toronto pia"]},{"page":"Islamabad to Toronto","cat":"Flight Route","kws":["islamabad to toronto flights","islamabad to toronto","islamabad to toronto ticket price","pia islamabad to toronto","flights from islamabad to toronto canada","flight islamabad to toronto","pia from islamabad to toronto"]},{"page":"Lahore to Amsterdam","cat":"Flight Route","kws":["lahore to amsterdam flights","cheap flights from amsterdam to lahore","lahore to amsterdam flight price","cheap flights from lahore to amsterdam","amsterdam lahore"]},{"page":"Karachi to Amsterdam","cat":"Flight Route","kws":["karachi to amsterdam flights","amsterdam karachi flights","karachi to amsterdam","cheap flights from karachi to amsterdam","karachi to amsterdam flight price"]},{"page":"Islamabad to Amsterdam","cat":"Flight Route","kws":["islamabad to amsterdam flights","amsterdam to islamabad","islamabad to amsterdam","islamabad to amsterdam ticket price","cheap flights from islamabad to amsterdam"]},{"page":"Lahore to New York","cat":"Flight Route","kws":["lahore to new york flights","lahore to new york ticket price","lahore to new york","flight duration from lahore to new york","flight time from lahore to new york","lahore to jfk"]},{"page":"Karachi to New York","cat":"Flight Route","kws":["karachi to new york flights","karachi to new york ticket price","karachi to new york","karachi to jfk","karachi to new york flight duration"]},{"page":"Islamabad to New York","cat":"Flight Route","kws":["islamabad to new york flights","islamabad to jfk","islamabad to new york ticket price","islamabad to new york","flight time from islamabad to new york","islamabad to nyc","ticket price from islamabad to new york"]},{"page":"Lahore to Birmingham","cat":"Flight Route","kws":["lahore to birmingham flights","lahore to birmingham ticket price","birmingham to lahore flights","lahore to birmingham flights price","lahore to birmingham cheap flights"]},{"page":"Karachi to Birmingham","cat":"Flight Route","kws":["karachi to birmingham flights","birmingham to karachi flights","karachi to birmingham","karachi to birmingham ticket price","cheap flights from karachi to birmingham"]},{"page":"Islamabad to Birmingham","cat":"Flight Route","kws":["islamabad to birmingham flights","islamabad to birmingham","cheap flights from birmingham to islamabad","cheap flights from islamabad to birmingham uk"]},{"page":"Lahore to Washington","cat":"Flight Route","kws":["lahore to washington dc flights","lahore to washington flights","cheap flights from lahore to washington dc","lahore to washington ticket price","flights from washington dc to lahore"]},{"page":"Karachi to Washington","cat":"Flight Route","kws":["karachi to washington flights","karachi to washington dc flights","cheap flights from karachi to washington dc","cheap flights from washington dc to karachi"]},{"page":"Islamabad to Washington","cat":"Flight Route","kws":["islamabad to washington flights","islamabad to washington dc flights","cheap flights from islamabad to washington dc","cheap flights from washington dc to islamabad","flights from dulles to islamabad"]},{"page":"Lahore to Singapore","cat":"Flight Route","kws":["lahore to singapore flights","flights lahore to singapore","cheap flights from lahore to singapore","lahore to singapore air ticket price"]},{"page":"Karachi to Singapore","cat":"Flight Route","kws":["karachi to singapore flights","karachi to singapore ticket price","air fare from karachi to singapore","flight time from karachi to singapore","karachi to singapore flight duration"]},{"page":"Islamabad to Singapore","cat":"Flight Route","kws":["islamabad to singapore flights","flights islamabad to singapore","islamabad to singapore ticket price","cheap flights from islamabad to singapore","islamabad to singapore"]},{"page":"Lahore to Tokyo","cat":"Flight Route","kws":["lahore to tokyo flights","lahore to tokyo ticket price","lahore to tokyo","lahore to tokyo flight time","lahore to tokyo ticket price pia"]},{"page":"Karachi to Tokyo","cat":"Flight Route","kws":["karachi to tokyo ticket price","karachi to tokyo flights","karachi to tokyo","karachi to tokyo cheap flight"]},{"page":"Islamabad to Tokyo","cat":"Flight Route","kws":["islamabad to tokyo flights","flights islamabad to tokyo","islamabad to tokyo ticket price","islamabad to tokyo"]},{"page":"Lahore to Paris","cat":"Flight Route","kws":["lahore to paris flights","flights lahore to paris","cheap flights from lahore to paris","pia flight paris to lahore"]},{"page":"Karachi to Paris","cat":"Flight Route","kws":["karachi to paris flights","paris to karachi flights","karachi to paris ticket price","cheap flights from karachi to paris"]},{"page":"Islamabad to Paris","cat":"Flight Route","kws":["islamabad to paris flights","islamabad to paris","islamabad to paris ticket price","pia paris to islamabad","flights islamabad to paris","pia islamabad to paris"]},{"page":"lahore to Colombo","cat":"Flight Route","kws":["lahore to colombo flights","flights from lahore to colombo sri lanka","cheap flights from lahore to colombo","colombo to lahore flights"]},{"page":"Karachi to Colombo","cat":"Flight Route","kws":["karachi to colombo flights","flight time from karachi to colombo","karachi to colombo flight duration","karachi to colombo ticket price"]},{"page":"Islamabad to Colombo","cat":"Flight Route","kws":["islamabad to colombo flights","cheap flights from islamabad to colombo","islamabad to colombo ticket price","colombo to islamabad flights"]},{"page":"Lahore to Kuwait","cat":"Flight Route","kws":["lahore to kuwait flights","cheap flights from lahore to kuwait","cheap flights kuwait to lahore","lahore to kuwait flights price"]},{"page":"Karachi to Kuwait","cat":"Flight Route","kws":["karachi to kuwait flights","flights from karachi to kuwait","jazeera airways karachi","karachi to kuwait ticket price"]},{"page":"Islamabad to Kuwait","cat":"Flight Route","kws":["islamabad to kuwait ticket price","islamabad to kuwait flights","kuwait to islamabad ticket price","cheap flights from islamabad to kuwait"]},{"page":"Karachi to Riyadh","cat":"Flight Route","kws":["karachi to riyadh flights","riyadh to karachi flights","karachi to riyadh ticket price","flights karachi to riyadh","karachi to riyadh ticket price pkr","karachi to riyadh cheap flights"]},{"page":"Islamabad to Riyadh","cat":"Flight Route","kws":["islamabad to riyadh ticket price","islamabad to riyadh flights","islamabad to riyadh","pia islamabad to riyadh ticket price","islamabad to riyadh cheap flights","islamabad to riyadh saudi airline","cheapest air ticket from islamabad to riyadh"]},{"page":"Multan to Riyadh","cat":"Flight Route","kws":["multan to riyadh flights","multan to riyadh ticket price","multan to riyadh flight schedule","pia multan to riyadh ticket price"]},{"page":"Lahore to Chicago","cat":"Flight Route","kws":["lahore to chicago flights","chicago to lahore flights","lahore to chicago air ticket price","flights to lahore from chicago"]},{"page":"Karachi to Chicago","cat":"Flight Route","kws":["cheap flights from chicago to karachi pakistan","karachi to chicago flights","karachi to chicago cheap flights","cheap flights chicago to karachi"]},{"page":"Islamabad to Chicago","cat":"Flight Route","kws":["islamabad to chicago flights","cheap flights from islamabad to chicago","cheap flights chicago to islamabad","islamabad to chicago"]},{"page":"Lahore to Melbourne","cat":"Flight Route","kws":["lahore to melbourne flights","lahore to melbourne","melbourne to lahore cheap flights","lahore to melbourne ticket price"]},{"page":"Islamabad to Melbourne","cat":"Flight Route","kws":["islamabad to melbourne flights","melbourne to islamabad flights","melbourne to islamabad cheap flights","islamabad to melbourne ticket price"]},{"page":"Karachi to Melbourne","cat":"Flight Route","kws":["karachi to melbourne flights","flights from karachi to melbourne australia","karachi to melbourne ticket price","karachi to melbourne cheap flights"]},{"page":"Lahore to Bangkok","cat":"Flight Route","kws":["lahore to bangkok flights","lahore to bangkok cheap flights","lahore to bangkok","lahore to bangkok ticket price","bangkok to lahore thai airways","lahore to bangkok airfare","lahore to bangkok thai airways"]},{"page":"Karahci to Bangkok","cat":"Flight Route","kws":["karachi to bangkok flights","karachi to bangkok ticket price","karachi to bangkok","karachi to bangkok cheap flights","airfare from karachi to bangkok","flight time from karachi to bangkok","karachi to bangkok thai airways","thai air karachi to bangkok"]},{"page":"islamabad to Bangkok","cat":"Flight Route","kws":["islamabad to bangkok flights","islamabad to bangkok","islamabad to bangkok ticket price","islamabad to bangkok flight duration","islamabad to bangkok thai airways","islamabad bangkok"]},{"page":"Lahore to Shanghai","cat":"Flight Route","kws":["lahore to shanghai flights","lahore to shanghai ticket price","shanghai to lahore flights"]},{"page":"Karachi to Shanghai","cat":"Flight Route","kws":["karachi to shanghai flights","karachi to shanghai ticket price","karachi to shanghai","shanghai to karachi flights"]},{"page":"Islamabad to Shanghai","cat":"Flight Route","kws":["islamabad to shanghai flights","flights islamabad to shanghai","islamabad to shanghai","islamabad to shanghai air ticket price"]},{"page":"Lahore to Maldives","cat":"Flight Route","kws":["lahore to maldives flights","air ticket from lahore to maldives","cheap flights from lahore to maldives","lahore to maldives air ticket"]},{"page":"Karachi to Maldives","cat":"Flight Route","kws":["karachi to maldives flights","karachi to maldives ticket price","karachi to maldives air ticket","cheap flights from karachi to maldives","karachi to maldives air ticket price"]},{"page":"Islamabad to Maldives","cat":"Flight Route","kws":["islamabad to maldives flights","islamabad to maldives ticket price","maldives ticket price from islamabad","ticket price from islamabad to maldives"]},{"page":"Lahore to Tashkent","cat":"Flight Route","kws":["lahore to tashkent flights","cheap flights from lahore to tashkent","direct flight from lahore to tashkent","lahore tashkent flight schedule","lahore to tashkent air ticket price"]},{"page":"Karachi to Tashkent","cat":"Flight Route","kws":["karachi to tashkent flights","karachi to tashkent cheap flights","tashkent to karachi flight"]},{"page":"Islamabad to Tashkent","cat":"Flight Route","kws":["islamabad to tashkent flights","islamabad tashkent flight schedule","islamabad to tashkent direct flight","islamabad to tashkent flight price"]},{"page":"Lahore to Jakarta","cat":"Flight Route","kws":["lahore to jakarta flights","lahore to jakarta ticket price","jakarta to lahore flights","lahore to jakarta cheap flights"]},{"page":"Karachi to Jakarta","cat":"Flight Route","kws":["karachi to jakarta flights","karachi to jakarta ticket price","karachi to jakarta","cheap flights from karachi to jakarta","karachi to jakarta flight price"]},{"page":"Islamabad to Jakarta","cat":"Flight Route","kws":["islamabad to jakarta flights","islamabad to jakarta ticket price","cheap flights from islamabad to jakarta","islamabad to jakarta","jakarta to islamabad cheap flights"]},{"page":"Lahore to Tehran","cat":"Flight Route","kws":["lahore to tehran flights","lahore to tehran air ticket","tehran to lahore flights","lahore to tehran air ticket price","lahore to tehran cheap flights"]},{"page":"Karachi to Tehran","cat":"Flight Route","kws":["karachi to tehran flights","karachi to tehran","karachi to tehran ticket price","cheap flights from karachi to tehran"]},{"page":"Islamabad to Tehran","cat":"Flight Route","kws":["islamabad to tehran flights","tehran to islamabad flight","islamabad to tehran flight duration","islamabad to tehran flight price"]},{"page":"Lahore to Doha","cat":"Flight Route","kws":["lahore to doha flights","doha to lahore","lahore to doha ticket price","lahore to doha qatar airways","qatar airways flight doha to lahore today","doha to lahore qatar airways"]},{"page":"karachi to Doha","cat":"Flight Route","kws":["karachi to doha flights","karachi to doha ticket price","doha to karachi flight","flight time from karachi to doha","qatar airways karachi to doha","flight doha to karachi"]},{"page":"Islamabd to Doha","cat":"Flight Route","kws":["islamabad to doha flights","islamabad to doha ticket price","islamabad to doha","islamabad to doha cheap flights","islamabad to doha qatar airways","qatar airways from islamabad to doha"]},{"page":"Murree To Islamabad","cat":"Bus Route","kws":["murree to islamabad bus","islamabad to murree bus service","faisal movers murree to islamabad","murree to islamabad bus price","murree to islamabad faisal movers"]},{"page":"Quetta to Peshawar","cat":"Bus Route","kws":["quetta to peshawar bus service","quetta to peshawar bus","quetta to peshawar bus ticket price"]},{"page":"Bahawalpur to Lahore","cat":"Bus Route","kws":["bahawalpur to lahore bus ticket price","faisal mover bahawalpur to lahore","faisal movers bahawalpur to lahore ticket price","bahawalpur to lahore bus timing"]},{"page":"Bahawalpur to Islamabad","cat":"Bus Route","kws":["bahawalpur to islamabad bus","bahawalpur to islamabad bus fare","bahawalpur to islamabad bus ticket price","faisal movers bahawalpur to islamabad"]},{"page":"Bahawalpur to Karachi","cat":"Bus Route","kws":["bahawalpur to karachi bus service","bahawalpur to karachi bus ticket price","bahawalpur to karachi bus timing","bahawalpur to karachi bus"]},{"page":"Peshawar to Faisalabad","cat":"Bus Route","kws":["peshawar to faisalabad bus","peshawar to faisalabad bus ticket price","peshawar to faisalabad bus service","faisal movers faisalabad to peshawar","peshawar to faisalabad bus timings"]},{"page":"Karachi to Peshawar","cat":"Bus Route","kws":["karachi to peshawar bus service","karachi to peshawar bus ticket price","karachi to peshawar bus","karachi to peshawar bus ticket"]},{"page":"Peshawar to Karachi","cat":"Bus Route","kws":["peshawar to karachi bus","peshawar to karachi bus ticket price","peshawar to karachi bus service","faisal movers peshawar to karachi ticket price","sleeper bus peshawar to karachi"]},{"page":"Fasalabad to Karachi","cat":"Bus Route","kws":["faisalabad to karachi bus","faisalabad to karachi bus ticket price","faisalabad to karachi bus service","faisal movers karachi to faisalabad ticket price"]},{"page":"Faisalabad to Peshawar","cat":"Bus Route","kws":["faisalabad to peshawar bus service","faisalabad to peshawar bus","faisalabad to peshawar bus ticket price","faisalabad to peshawar bus fare"]},{"page":"Multan to Sahiwal","cat":"Bus Route","kws":["multan to sahiwal bus","multan to sahiwal bus ticket price","faisal movers sahiwal to multan","sahiwal to multan bus service"]},{"page":"Multan to Peshawar","cat":"Bus Route","kws":["multan to peshawar bus service","multan to peshawar bus","multan to peshawar bus ticket price","multan to peshawar bus timing"]},{"page":"Hyderabad to Lahore","cat":"Bus Route","kws":["hyderabad to lahore bus ticket price","hyderabad to lahore bus service","hyderabad to lahore bus","faisal movers hyderabad to lahore"]},{"page":"Lahore to Hyderabad","cat":"Bus Route","kws":["Lahore to Hyderabad bus","Lahore to Hyderabad bus ticket price","Lahore to Hyderabad bus service","faisal movers hyderabad to lahore"]},{"page":"Lahore to Quetta","cat":"Bus Route","kws":["lahore to quetta bus service","lahore to quetta bus ticket price","lahore to quetta bus timing","lahore to quetta sleeper bus service","lahore to quetta bus"]},{"page":"Quetta to Lahore","cat":"Bus Route","kws":["quetta to lahore bus service","quetta to lahore bus ticket price","lahore to quetta bus timing","best bus service from lahore to quetta","faisal movers lahore to quetta ticket price"]},{"page":"Islamabad to Peshawar","cat":"Bus Route","kws":["islamabad to peshawar bus","faisal movers islamabad to peshawar timing","islamabad to peshawar bus ticket price","peshawar to islamabad bus ticket price","faisal movers peshawar to islamabad ticket price"]},{"page":"Peshawar to Islamabad","cat":"Bus Route","kws":["peshawar to islamabad bus ticket price","peshawar to islamabad bus service","faisal mover peshawar to islamabad","faisal movers peshawar to islamabad ticket price","islamabad to peshawar bus ticket price","faisal movers peshawar to islamabad timing"]},{"page":"Lahore to Swat","cat":"Bus Route","kws":["lahore to swat bus service","faisal movers lahore to swat ticket price","lahore to swat faisal movers","swat to lahore bus service","lahore to swat bus ticket price"]},{"page":"Swat to Lahore","cat":"Bus Route","kws":["faisal mover lahore to swat","swat to lahore bus service","swat to lahore bus ticket price","lahore to swat bus ticket price","swat to lahore bus service contact number"]},{"page":"Lahore to Rawalpindi","cat":"Bus Route","kws":["lahore to rawalpindi distance","lahore to rawalpindi bus ticket price","lahore to rawalpindi","faisal movers lahore to rawalpindi","rawalpindi to lahore bus ticket price"]},{"page":"Rawalpindi to Lahore","cat":"Bus Route","kws":["rawalpindi to lahore distance","rawalpindi to lahore bus service","rawalpindi to lahore bus ticket price","faisal movers lahore to rawalpindi ticket price","faisal movers rawalpindi to lahore ticket price"]},{"page":"Shalimar Express","cat":"Train","kws":["shalimar express","karachi to lahore train","karachi to lahore by train","shalimar express time","lahore karachi train ticket price","lahore to karachi train timing and ticket price"]},{"page":"Shah Hussain Express","cat":"Train","kws":["karachi to lahore train","shah hussain express","lahore karachi train ticket price","karachi to lahore train fare","lahore to karachi train timing and ticket price"]},{"page":"Green Line Train","cat":"Train","kws":["green line train","green line","greenline ticket","karachi to islamabad train ticket price","islamabad to karachi train","green line train ticket"]},{"page":"Islamabad Express","cat":"Train","kws":["islamabad express","lahore to islamabad train ticket price","islamabad to lahore train","islamabad express train ticket price","lahore to islamabad train"]},{"page":"Allama Iqbal","cat":"Train","kws":["allama iqbal train time","allama iqbal train timing","allama iqbal express","allama iqbal express sialkot to karachi","allama iqbal express timing today"]},{"page":"Jaffar Express","cat":"Train","kws":["jaffar express","jaffar express ticket price","jaffar express route","peshawar to quetta train","quetta to peshawar train","jaffar express online booking","Jaffar Express tracking"]},{"page":"Pakistan Express","cat":"Train","kws":["pakistan express","pakistan express ticket price","pakistan express tracking","pakistan express online ticket","pakistan express booking"]},{"page":"Tezgam","cat":"Train","kws":["tezgam train","tezgam","tezgam express","tezgam ticket price","tezgam train booking","tezgam train ticket price"]},{"page":"Karakoram Expreess","cat":"Train","kws":["karakoram express","karakoram express ticket price","karakoram express timing","karakoram train","karakoram train ticket price"]},{"page":"Khyber Mail","cat":"Train","kws":["khyber mail","khyber mail train","khyber mail ticket price","khyber mail train online booking","khyber mail train ticket price","khyber mail train ticket price today"]},{"page":"Hazara Express","cat":"Train","kws":["hazara express","hazara express live location map","hazara express ticket price","hazara express train","hazara express train timing today"]},{"page":"Qatar Airways","cat":"Airline","kws":["qatar airways","quarter airline","qatar airways booking","qatar airways flights","qatar airways flight booking"]},{"page":"Emirates","cat":"Airline","kws":["emirates","emirate airline","emirate flights","emirates booking","fly emirates","emirates ticket booking"]},{"page":"Etihad Airways","cat":"Airline","kws":["etihad","etihad air line","airline etihad","air etihad airways","etihas","etihad airlines"]},{"page":"Turkish Airlines","cat":"Airline","kws":["turkish airlines","thy airlines","thy turkish airlines","turkish ai","air turkish airlines"]},{"page":"Gulf Air","cat":"Airline","kws":["gulf air","gulf air airlines","gulf flight","gulf air company","airline gulf air"]}];
+
+const CAT_META = {
+  "Flight Route": { icon: "✈️", color: "#1565C0", bg: "#E3F2FD", badge: "#BBDEFB" },
+  "Bus Route":    { icon: "🚌", color: "#2E7D32", bg: "#E8F5E9", badge: "#C8E6C9" },
+  "Train":        { icon: "🚂", color: "#E65100", bg: "#FFF3E0", badge: "#FFE0B2" },
+  "Airline":      { icon: "🛫", color: "#6A1B9A", bg: "#F3E5F5", badge: "#E1BEE7" },
+};
+const STATUS_META = {
+  "": { label: "Not checked", color: "#9E9E9E", bg: "#F5F5F5" },
+  "NR": { label: "❌ Not ranking", color: "#C62828", bg: "#FFEBEE" },
+  "p1t3": { label: "🥇 P1 · Top 3", color: "#1B5E20", bg: "#C8E6C9" },
+  "p1t5": { label: "🥈 P1 · Top 5", color: "#2E7D32", bg: "#DCEDC8" },
+  "p1": { label: "✅ Page 1", color: "#388E3C", bg: "#E8F5E9" },
+  "p2": { label: "📈 Page 2", color: "#1565C0", bg: "#E3F2FD" },
+  "p3": { label: "📊 Page 3", color: "#F57F17", bg: "#FFF9C4" },
+  "p4": { label: "📉 Page 4+", color: "#BF360C", bg: "#FBE9E7" },
+};
+
+function getStatus(page, rank) {
+  if (!page && page !== 0) return "";
+  if (String(page).toUpperCase() === "NR") return "NR";
+  const p = parseInt(page), r = parseInt(rank);
+  if (isNaN(p)) return "";
+  if (p === 1 && r <= 3) return "p1t3";
+  if (p === 1 && r <= 5) return "p1t5";
+  if (p === 1) return "p1";
+  if (p === 2) return "p2";
+  if (p === 3) return "p3";
+  return "p4";
+}
+
+const STORAGE_KEY = "bookkaru_rankings_v1";
+
+function PageCard({ page, cat, kws, rankings, setRank, expanded, onToggle }) {
+  const meta = CAT_META[cat] || CAT_META["Flight Route"];
+  const kwKeys = kws.map((_, i) => `${page}||${i}`);
+  const checkedCount = kwKeys.filter(k => { const r = rankings[k]; return r && r.page !== "" && r.page !== undefined; }).length;
+  const p1Count = kwKeys.filter(k => { const r = rankings[k]; if (!r) return false; const s = getStatus(r.page, r.rank); return ["p1","p1t3","p1t5"].includes(s); }).length;
+
+  return (
+    <div style={{ background: "#fff", borderRadius: 12, border: `1.5px solid ${expanded ? meta.color : "#E8EAF0"}`, overflow: "hidden", marginBottom: 8, boxShadow: expanded ? `0 2px 16px ${meta.color}22` : "0 1px 4px rgba(0,0,0,0.04)", transition: "all 0.15s" }}>
+      <div onClick={onToggle} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", cursor: "pointer", background: expanded ? meta.bg : "#fff" }}>
+        <span style={{ fontSize: 18 }}>{meta.icon}</span>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontWeight: 700, fontSize: 14, color: "#1A237E" }}>{page}</div>
+          <div style={{ fontSize: 11, color: "#78909C", marginTop: 1 }}>{cat} · {kws.length} keywords</div>
+        </div>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          {checkedCount > 0 && <span style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: "#E8F5E9", color: "#2E7D32", fontWeight: 700 }}>{checkedCount}/{kws.length} checked</span>}
+          {p1Count > 0 && <span style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: "#C8E6C9", color: "#1B5E20", fontWeight: 700 }}>🥇 {p1Count} on P1</span>}
+          {checkedCount === 0 && <span style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: "#F5F5F5", color: "#9E9E9E" }}>⏳ Not started</span>}
+          <span style={{ color: "#B0BEC5", fontSize: 16, transform: expanded ? "rotate(180deg)" : "none", transition: "transform 0.2s", display: "inline-block" }}>▼</span>
+        </div>
+      </div>
+      {expanded && (
+        <div style={{ borderTop: `1px solid ${meta.badge}` }}>
+          <div style={{ padding: "8px 16px 6px", background: meta.bg, display: "grid", gridTemplateColumns: "1fr 100px 100px 165px", gap: 8, fontSize: 10, fontWeight: 800, color: "#78909C", textTransform: "uppercase", letterSpacing: 0.8 }}>
+            <span>Keyword</span><span style={{textAlign:"center"}}>SERP Page</span><span style={{textAlign:"center"}}>Position</span><span style={{textAlign:"center"}}>Status</span>
+          </div>
+          {kws.map((kw, i) => {
+            const key = `${page}||${i}`;
+            const r = rankings[key] || {};
+            const status = getStatus(r.page, r.rank);
+            const sm = STATUS_META[status] || STATUS_META[""];
+            return (
+              <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 100px 100px 165px", gap: 8, padding: "8px 16px", alignItems: "center", background: i % 2 === 0 ? "#fff" : "#FAFAFA", borderBottom: "1px solid #F0F0F0" }}>
+                <div style={{ fontSize: 12, color: "#37474F" }}>{kw}</div>
+                <input type="text" value={r.page || ""} onChange={e => setRank(key, "page", e.target.value)} placeholder="1–10 / NR"
+                  style={{ width:"100%", padding:"5px 8px", borderRadius:6, border:`1.5px solid ${r.page ? meta.color : "#E0E0E0"}`, fontSize:12, fontWeight:700, textAlign:"center", outline:"none", background:r.page ? meta.bg : "#FFFDE7", color:meta.color, fontFamily:"inherit", boxSizing:"border-box" }} />
+                <input type="text" value={r.rank || ""} onChange={e => setRank(key, "rank", e.target.value)} placeholder="1–10"
+                  style={{ width:"100%", padding:"5px 8px", borderRadius:6, border:`1.5px solid ${r.rank ? "#E65100" : "#E0E0E0"}`, fontSize:12, fontWeight:700, textAlign:"center", outline:"none", background:r.rank ? "#FFF3E0" : "#FFFDE7", color:"#E65100", fontFamily:"inherit", boxSizing:"border-box" }} />
+                <div style={{ padding:"4px 10px", borderRadius:20, fontSize:11, fontWeight:700, background:sm.bg, color:sm.color, textAlign:"center" }}>{sm.label}</div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SummaryView({ stats, rankings }) {
+  const catBreakdown = useMemo(() => {
+    const map = {};
+    PAGES_DATA.forEach(({ page, cat, kws }) => {
+      if (!map[cat]) map[cat] = { pages:0, kws:0, p1:0, checked:0 };
+      map[cat].pages++; map[cat].kws += kws.length;
+      kws.forEach((_, i) => {
+        const key = `${page}||${i}`; const r = rankings[key];
+        if (r && r.page !== "" && r.page !== undefined) {
+          map[cat].checked++;
+          const s = getStatus(r.page, r.rank);
+          if (["p1","p1t3","p1t5"].includes(s)) map[cat].p1++;
+        }
+      });
+    });
+    return map;
+  }, [rankings]);
+
+  return (
+    <div>
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:12, marginBottom:20 }}>
+        {[
+          {label:"Total Keywords",value:stats.total,color:"#1565C0",bg:"#E3F2FD"},
+          {label:"Checked",value:`${stats.checked} (${stats.pct}%)`,color:"#2E7D32",bg:"#E8F5E9"},
+          {label:"Page 1",value:stats.p1,color:"#00897B",bg:"#E0F2F1"},
+          {label:"🥇 Top 3",value:stats.p1t3,color:"#F9A825",bg:"#FFF8E1"},
+          {label:"Page 2",value:stats.p2,color:"#1976D2",bg:"#E3F2FD"},
+          {label:"Not Ranking",value:stats.nr,color:"#C62828",bg:"#FFEBEE"},
+        ].map(({label,value,color,bg}) => (
+          <div key={label} style={{background:"#fff",borderRadius:12,padding:"18px 20px",border:`1.5px solid ${bg}`}}>
+            <div style={{fontSize:10,fontWeight:800,color:"#90A4AE",textTransform:"uppercase",letterSpacing:1,marginBottom:5}}>{label}</div>
+            <div style={{fontSize:32,fontWeight:900,color}}>{value}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{background:"#fff",borderRadius:12,padding:20}}>
+        <div style={{fontWeight:800,fontSize:14,marginBottom:14,color:"#0D1B2A"}}>By Category</div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:10}}>
+          {Object.entries(catBreakdown).map(([cat,d]) => {
+            const meta = CAT_META[cat];
+            return (
+              <div key={cat} style={{background:meta.bg,borderRadius:10,padding:16,border:`1.5px solid ${meta.badge}`}}>
+                <div style={{fontSize:22,marginBottom:6}}>{meta.icon}</div>
+                <div style={{fontWeight:800,fontSize:13,color:meta.color}}>{cat}</div>
+                <div style={{fontSize:11,color:"#78909C",marginTop:3}}>{d.pages} pages · {d.kws} keywords</div>
+                <div style={{display:"flex",justifyContent:"space-between",fontSize:11,marginTop:10}}>
+                  <span style={{color:"#78909C"}}>Checked: <b style={{color:meta.color}}>{d.checked}/{d.kws}</b></span>
+                  <span style={{color:"#78909C"}}>Page 1: <b style={{color:"#1B5E20"}}>{d.p1}</b></span>
+                </div>
+                <div style={{background:"rgba(255,255,255,0.6)",borderRadius:3,height:5,marginTop:8}}>
+                  <div style={{background:meta.color,height:"100%",borderRadius:3,width:d.kws?`${Math.round(d.checked/d.kws*100)}%`:"0%",transition:"width 0.3s"}} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      {stats.checked === 0 && (
+        <div style={{textAlign:"center",padding:"40px 20px",color:"#90A4AE",fontSize:13}}>
+          📋 Switch to the Tracker tab and start entering rankings — the summary will update live.
+        </div>
+      )}
+    </div>
+  );
+}
+
+function App() {
+  const [search, setSearch] = useState("");
+  const [catFilter, setCatFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [rankings, setRankings] = useState(() => {
+    try { const s = localStorage.getItem(STORAGE_KEY); return s ? JSON.parse(s) : {}; } catch { return {}; }
+  });
+  const [expandedPage, setExpandedPage] = useState(null);
+  const [view, setView] = useState("tracker");
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rankings)); setSaved(true); setTimeout(() => setSaved(false), 1500); } catch {}
+  }, [rankings]);
+
+  const allRows = useMemo(() => {
+    const rows = [];
+    PAGES_DATA.forEach(({ page, cat, kws }) => kws.forEach((kw, i) => rows.push({ page, cat, keyword: kw, key: `${page}||${i}` })));
+    return rows;
+  }, []);
+
+  const setRank = (key, field, value) => setRankings(prev => ({ ...prev, [key]: { ...(prev[key] || {}), [field]: value } }));
+
+  const stats = useMemo(() => {
+    const total = allRows.length; let checked=0,p1t3=0,p1=0,p2=0,nr=0,p3=0,p4=0;
+    allRows.forEach(({ key }) => {
+      const r = rankings[key]; if (!r || r.page === undefined || r.page === "") return;
+      checked++;
+      const s = getStatus(r.page, r.rank);
+      if (s==="p1t3") p1t3++;
+      if (["p1t5","p1t3","p1"].includes(s)) p1++;
+      if (s==="p2") p2++; if (s==="p3") p3++; if (s==="p4") p4++; if (s==="NR") nr++;
+    });
+    return { total, checked, p1t3, p1, p2, p3, p4, nr, pct: total ? Math.round(checked/total*100) : 0 };
+  }, [rankings, allRows]);
+
+  const filteredPages = useMemo(() => {
+    const q = search.toLowerCase();
+    return PAGES_DATA.filter(({ page, cat, kws }) => {
+      if (catFilter !== "All" && cat !== catFilter) return false;
+      if (q && !page.toLowerCase().includes(q) && !kws.some(k => k.toLowerCase().includes(q))) return false;
+      if (statusFilter !== "All") {
+        const kwKeys = kws.map((_, i) => `${page}||${i}`);
+        const hasMatch = kwKeys.some(key => {
+          const r = rankings[key]; const s = r ? getStatus(r.page, r.rank) : "";
+          if (statusFilter==="checked") return s !== "";
+          if (statusFilter==="unchecked") return s === "";
+          if (statusFilter==="p1") return ["p1","p1t3","p1t5"].includes(s);
+          if (statusFilter==="nr") return s === "NR";
+          return false;
+        });
+        if (!hasMatch) return false;
+      }
+      return true;
+    });
+  }, [search, catFilter, statusFilter, rankings]);
+
+  const exportData = () => {
+    const blob = new Blob([JSON.stringify(rankings, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "bookkaru-rankings.json"; a.click();
+  };
+
+  const importData = (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => { try { setRankings(JSON.parse(ev.target.result)); } catch { alert("Invalid file"); } };
+    reader.readAsText(file);
+  };
+
+  const cats = ["All","Flight Route","Bus Route","Train","Airline"];
+
+  return (
+    <div style={{ fontFamily:"'DM Sans','Segoe UI',sans-serif", background:"#F8FAFC", minHeight:"100vh" }}>
+      <div style={{ background:"linear-gradient(135deg,#0D1B2A 0%,#1565C0 100%)", padding:"20px 24px 0", boxShadow:"0 4px 20px rgba(0,0,0,0.3)" }}>
+        <div style={{ maxWidth:1100, margin:"0 auto" }}>
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:16 }}>
+            <div>
+              <div style={{ color:"#90CAF9", fontSize:11, fontWeight:700, letterSpacing:2, textTransform:"uppercase", marginBottom:4 }}>SEO Intelligence</div>
+              <h1 style={{ color:"#fff", margin:0, fontSize:22, fontWeight:800, letterSpacing:-0.5 }}>Bookkaru Keyword Ranking Tracker</h1>
+              <div style={{ color:"#90CAF9", fontSize:12, marginTop:3 }}>
+                {PAGES_DATA.length} pages · {allRows.length} keywords · {stats.checked} checked ({stats.pct}%)
+                {saved && <span style={{ marginLeft:10, color:"#81C784", fontSize:11 }}>✓ Auto-saved</span>}
+              </div>
+            </div>
+            <div style={{ display:"flex", gap:8, alignItems:"center", flexWrap:"wrap", justifyContent:"flex-end" }}>
+              <button onClick={exportData} style={{ padding:"7px 14px", borderRadius:7, border:"1px solid rgba(255,255,255,0.3)", background:"rgba(255,255,255,0.1)", color:"#fff", fontSize:11, fontWeight:700, cursor:"pointer" }}>⬇ Export JSON</button>
+              <label style={{ padding:"7px 14px", borderRadius:7, border:"1px solid rgba(255,255,255,0.3)", background:"rgba(255,255,255,0.1)", color:"#fff", fontSize:11, fontWeight:700, cursor:"pointer" }}>
+                ⬆ Import JSON<input type="file" accept=".json" onChange={importData} style={{ display:"none" }} />
+              </label>
+              {["tracker","summary"].map(v => (
+                <button key={v} onClick={() => setView(v)} style={{ padding:"8px 18px", borderRadius:8, border:"none", cursor:"pointer", fontWeight:700, fontSize:12, textTransform:"capitalize", background:view===v?"#fff":"rgba(255,255,255,0.12)", color:view===v?"#0D1B2A":"#fff" }}>
+                  {v==="tracker"?"📋 Tracker":"📊 Summary"}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div style={{ background:"rgba(255,255,255,0.15)", borderRadius:4, height:6, marginBottom:16 }}>
+            <div style={{ background:"#4CAF50", height:"100%", borderRadius:4, width:`${stats.pct}%`, transition:"width 0.3s" }} />
+          </div>
+        </div>
+      </div>
+
+      <div style={{ maxWidth:1100, margin:"0 auto", padding:"20px 24px" }}>
+        {view === "summary" ? (
+          <SummaryView stats={stats} rankings={rankings} />
+        ) : (
+          <>
+            <div style={{ background:"#fff", borderRadius:12, padding:"16px 20px", marginBottom:16, boxShadow:"0 1px 8px rgba(0,0,0,0.06)", display:"flex", gap:12, flexWrap:"wrap", alignItems:"center" }}>
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="🔍  Search page or keyword..."
+                style={{ flex:1, minWidth:200, padding:"9px 14px", borderRadius:8, border:"1.5px solid #E0E0E0", fontSize:13, outline:"none", fontFamily:"inherit" }} />
+              <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
+                {cats.map(c => (
+                  <button key={c} onClick={() => setCatFilter(c)} style={{ padding:"7px 13px", borderRadius:7, border:"1.5px solid", cursor:"pointer", fontSize:11, fontWeight:700, borderColor:catFilter===c?"#1565C0":"#E0E0E0", background:catFilter===c?"#1565C0":"#fff", color:catFilter===c?"#fff":"#546E7A" }}>
+                    {c==="All"?"All":((CAT_META[c]?.icon||"")+" "+c.split(" ")[0])}
+                  </button>
+                ))}
+              </div>
+              <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
+                {[["All","All"],["unchecked","⏳ Todo"],["p1","✅ P1"],["nr","❌ NR"],["checked","✔ Done"]].map(([v,l]) => (
+                  <button key={v} onClick={() => setStatusFilter(v)} style={{ padding:"7px 11px", borderRadius:7, border:"1.5px solid", cursor:"pointer", fontSize:11, fontWeight:600, borderColor:statusFilter===v?"#00897B":"#E0E0E0", background:statusFilter===v?"#E0F2F1":"#fff", color:statusFilter===v?"#00695C":"#546E7A" }}>{l}</button>
+                ))}
+              </div>
+              <div style={{ color:"#9E9E9E", fontSize:12 }}>{filteredPages.length} pages</div>
+            </div>
+            <div>
+              {filteredPages.map(({ page, cat, kws }) => (
+                <PageCard key={page} page={page} cat={cat} kws={kws} rankings={rankings} setRank={setRank}
+                  expanded={expandedPage===page} onToggle={() => setExpandedPage(expandedPage===page?null:page)} />
+              ))}
+              {filteredPages.length === 0 && <div style={{ textAlign:"center", color:"#B0BEC5", padding:60, fontSize:14 }}>No pages match your filters</div>}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
